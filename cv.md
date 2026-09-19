@@ -14,8 +14,8 @@
 - 13+ years of experience in Quality Assurance and leading testing activities for complex, scalable systems, SaaS, and CI/CD environments.
 - Adept at defining test strategies, creating automation frameworks, and performing exploratory and manual testing.
 - Strong expertise in Playwright, Selenium, and Appium with a proven ability to collaborate with Agile teams and deliver exceptional end-to-end testing for Web and Mobile applications.
-- Specialising in AI application quality - designing evaluation frameworks, authoring adversarial prompt suites, and validating RAG pipelines using Databricks to ensure the accuracy, safety, and reliability of LLM-backed features.
-- Experienced in implementing Eval-driven quality gates and partnering with data scientists and ML engineers to define measurable acceptance criteria.
+- Specialising in AI application quality - building layered evaluation frameworks that combine automated checks, LLM-as-judge scoring, defined rubrics and targeted human review, alongside adversarial prompt suites and RAG pipeline validation to ensure the accuracy, safety, and reliability of LLM-backed features.
+- Experienced in implementing Eval-driven quality gates backed by versioned golden datasets that keep evaluations reproducible and auditable, and in partnering with data scientists and ML engineers to define measurable acceptance criteria.
 - Active contributor to the QA community — participating in meetups and conferences to share insights on emerging testing practices, AI quality engineering, and lessons learned from real-world projects.
 - Committed to continuous improvement and advancing quality practices at the intersection of traditional QA and AI.
 - Proven mentor and team leader, upskilling junior QA engineers through structured training, hands-on coaching, and establishing best practices that raise team-wide quality standards.
@@ -30,7 +30,8 @@
 | Automation    | Playwright, Selenium, Appium |
 | Languages     | JavaScript, TypeScript, Python, HTML, CSS |
 | Testing       | Manual, Functional, Regression, Integration, Mobile & Web, API, Accessibility, K6 (Performance) |
-| AI Testing    | Evals, Databricks, RAG Validation, LLM Testing |
+| AI Quality & Evals | LLM Evaluation, Evaluation Harnesses, Rubric Design, LLM-as-Judge, AI Regression Testing, Golden Datasets, RAG Validation, Groundedness & Hallucination Metrics, Adversarial / Red-Team Prompting |
+| AI Tools      | GitHub Copilot, Claude Code, Databricks |
 | API Tools     | Postman, Bruno |
 | Cloud & CI/CD | AWS, GCP, GitHub Actions, Azure DevOps, Jenkins |
 | Tooling       | Git, JIRA, Confluence |
@@ -44,13 +45,13 @@
 **GE Aerospace | Tata Consultancy Services** · United Kingdom  
 _Jun 2025 – Present_
 
-- Testing AI-powered applications with a focus on evaluating model behaviour and output quality across multiple Evals.
-- Designed and executed evaluation frameworks to assess accuracy, relevance, and safety of AI model responses.
-- Leveraged Databricks for managing datasets, running evaluation pipelines, and tracking experiment results.
+- Enhanced and ran layered evaluation frameworks to assess accuracy, relevance and safety of AI model responses — combining automated deterministic checks, LLM-as-judge scoring against defined rubrics, and targeted human review of edge cases.
+- Designed scoring rubrics with data scientists and SMEs, calibrating judge prompts against human-labelled samples to keep automated scores aligned with expert judgement.
+- Maintained versioned golden datasets and evaluation harnesses on Databricks, ensuring evaluations remained reproducible and auditable across model, prompt and retrieval changes.
+- Monitored key quality signals across investigative outputs — groundedness, hallucination rate, entity resolution and source quality — and reported them as trend metrics to engineering and product stakeholders.
+- Established baseline Eval benchmarks and AI regression testing, re-running suites on every model or prompt update to catch quality regressions before release.
 - Authored adversarial prompt suites to surface hallucinations, jailbreaks, and out-of-scope responses in LLM-backed features.
-- Established baseline Eval benchmarks to detect regressions when underlying models or prompts were updated.
 - Validated Retrieval-Augmented Generation (RAG) pipelines by testing retrieval relevance, context grounding, and answer fidelity against source documents.
-- Collaborated with data engineers to validate input datasets and ground-truth labels used in evaluation pipelines on Databricks.
 - Assessed AI outputs for consistency across demographic variables and flagged biased or inconsistent model behaviour.
 - Partnered with data scientists and ML engineers to define acceptance criteria and translate business requirements into measurable Eval metrics.
 
@@ -98,7 +99,7 @@ _Dec 2012 – Dec 2015_
 ## Projects
 
 ### AIQA — AI-Powered Test Lifecycle Automation
-**Stack:** TypeScript, Playwright, Playwright CLI, GitHub Copilot / Claude  
+**Stack:** TypeScript, Playwright, Playwright CLI, GitHub Copilot, Claude Code  
 **URL:** https://github.com/rohan12patil/AIQA
 
 - End-to-end AI-assisted QA workflow: AI reads specs, generates test plans, derives test cases, writes Playwright automation scripts, and ships reports entirely inside VS Code.
