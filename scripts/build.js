@@ -70,22 +70,31 @@ function jobCompany(text) {
   });
 }
 
-// "App: Label — https://…" line under a job's company line (URL is clickable)
+// "App: Label — iOS https://… · Android https://…" line under a job's company line.
+// Any number of URLs; each one is clickable and the text between them is kept.
 function jobLink(link) {
-  const children = [new TextRun({ text: `${link.kind}: ${link.label}`, size: 19, color: MUTED, font: "Calibri" })];
-  if (link.url) {
-    if (link.label) children.push(new TextRun({ text: '  ', size: 19, font: "Calibri" }));
-    children.push(new ExternalHyperlink({
-      link: link.url,
-      children: [new TextRun({ text: link.url, size: 19, color: ACCENT, font: "Calibri" })]
-    }));
-  }
+  const children = [new TextRun({ text: `${link.kind}: `, size: 19, color: MUTED, font: "Calibri" })];
+  link.parts.forEach(p => {
+    if (p.url) {
+      children.push(new ExternalHyperlink({
+        link: p.url,
+        children: [new TextRun({ text: p.url, size: 19, color: ACCENT, font: "Calibri" })]
+      }));
+    } else if (p.text) {
+      children.push(new TextRun({ text: p.text, size: 19, color: MUTED, font: "Calibri" }));
+    }
+  });
   return new Paragraph({ spacing: { before: 0, after: 60 }, children });
 }
 
 function parseLink(kind, rest) {
-  const m = rest.match(/^(.*?)\s*[—-]?\s*(https?:\/\/\S+)\s*$/);
-  return m ? { kind, label: m[1].trim(), url: m[2] } : { kind, label: rest.trim(), url: '' };
+  const parts = rest.split(/(https?:\/\/\S+)/).filter(t => t !== '')
+    .map(t => /^https?:\/\//.test(t) ? { url: t } : { text: t });
+  return { kind, parts };
+}
+
+function linkHtml(l) {
+  return `${l.kind}: ` + l.parts.map(p => p.url ? `<a href="${p.url}">${p.url}</a>` : p.text).join('');
 }
 
 function bullet(text) {
@@ -326,7 +335,7 @@ function buildHtml(cv) {
           <span class="job-date">${j.date}</span>
         </div>
         <div class="job-company">${j.company}</div>
-        ${j.links.map(l => `<div class="job-link">${l.kind}: ${l.label}${l.url ? ` <a href="${l.url}">${l.url}</a>` : ''}</div>`).join('')}
+        ${j.links.map(l => `<div class="job-link">${linkHtml(l)}</div>`).join('')}
       </div>
       <ul>${li(j.bullets)}</ul>
     </div>`).join('')}
