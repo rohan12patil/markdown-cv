@@ -12,7 +12,7 @@ const path = require('path');
 const {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
   AlignmentType, LevelFormat, BorderStyle, WidthType,
-  TabStopType, TabStopPosition
+  TabStopType, TabStopPosition, ExternalHyperlink
 } = require('docx');
 
 // ─── Config ──────────────────────────────────────────────────────────────
@@ -68,6 +68,24 @@ function jobCompany(text) {
     spacing: { before: 0, after: 60 },
     children: [new TextRun({ text, italics: true, size: 20, color: MUTED, font: "Calibri" })]
   });
+}
+
+// "App: Label — https://…" line under a job's company line (URL is clickable)
+function jobLink(link) {
+  const children = [new TextRun({ text: `${link.kind}: ${link.label}`, size: 19, color: MUTED, font: "Calibri" })];
+  if (link.url) {
+    if (link.label) children.push(new TextRun({ text: '  ', size: 19, font: "Calibri" }));
+    children.push(new ExternalHyperlink({
+      link: link.url,
+      children: [new TextRun({ text: link.url, size: 19, color: ACCENT, font: "Calibri" })]
+    }));
+  }
+  return new Paragraph({ spacing: { before: 0, after: 60 }, children });
+}
+
+function parseLink(kind, rest) {
+  const m = rest.match(/^(.*?)\s*[—-]?\s*(https?:\/\/\S+)\s*$/);
+  return m ? { kind, label: m[1].trim(), url: m[2] } : { kind, label: rest.trim(), url: '' };
 }
 
 function bullet(text) {
@@ -156,10 +174,12 @@ function parseMd(mdText) {
     if (section === 'employment') {
       if (line.startsWith('### ')) {
         if (currentJob) data.jobs.push(currentJob);
-        currentJob = { title: line.slice(4).trim(), company: '', date: '', bullets: [] };
+        currentJob = { title: line.slice(4).trim(), company: '', date: '', links: [], bullets: [] };
         continue;
       }
       if (currentJob) {
+        const linkMatch = line.match(/^\*\*(Apps?|Links?|Website):\*\*\s*(.+)$/);
+        if (linkMatch) { currentJob.links.push(parseLink(linkMatch[1], linkMatch[2])); continue; }
         const compMatch = line.match(/^\*\*(.+?)\*\*\s*·?\s*(.+)?$/);
         if (compMatch && !currentJob.company) {
           currentJob.company = compMatch[1].trim() + (compMatch[2] ? ' · ' + compMatch[2].trim() : '');
@@ -266,6 +286,8 @@ function buildHtml(cv) {
   .job-title { font-weight: bold; color: #1E2761; font-size: 10.5pt; }
   .job-date  { color: #3A86FF; font-size: 9.5pt; white-space: nowrap; margin-left: 8px; }
   .job-company { color: #5A6585; font-style: italic; font-size: 9.5pt; margin-bottom: 4px; }
+  .job-link { color: #5A6585; font-size: 9pt; margin-bottom: 3px; }
+  .job-link a { color: #3A86FF; text-decoration: none; }
   ul { margin: 4px 0 8px 18px; }
   li { margin: 2px 0; font-size: 9.5pt; line-height: 1.4; }
   table { width: 100%; border-collapse: collapse; margin: 2px 0 8px; }
@@ -304,6 +326,7 @@ function buildHtml(cv) {
           <span class="job-date">${j.date}</span>
         </div>
         <div class="job-company">${j.company}</div>
+        ${j.links.map(l => `<div class="job-link">${l.kind}: ${l.label}${l.url ? ` <a href="${l.url}">${l.url}</a>` : ''}</div>`).join('')}
       </div>
       <ul>${li(j.bullets)}</ul>
     </div>`).join('')}
@@ -423,6 +446,7 @@ async function build() {
   cv.jobs.forEach(job => {
     children.push(jobTitle(job.title, job.date));
     children.push(jobCompany(job.company));
+    job.links.forEach(l => children.push(jobLink(l)));
     job.bullets.forEach(b => children.push(bullet(b)));
   });
   children.push(spacer());
