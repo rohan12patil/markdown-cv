@@ -78,7 +78,7 @@ function jobLink(link) {
     if (p.url) {
       children.push(new ExternalHyperlink({
         link: p.url,
-        children: [new TextRun({ text: p.url, size: 19, color: ACCENT, font: "Calibri" })]
+        children: [new TextRun({ text: p.label, size: 19, color: ACCENT, font: "Calibri" })]
       }));
     } else if (p.text) {
       children.push(new TextRun({ text: p.text, size: 19, color: MUTED, font: "Calibri" }));
@@ -87,14 +87,29 @@ function jobLink(link) {
   return new Paragraph({ spacing: { before: 0, after: 60 }, children });
 }
 
+// Accepts bare URLs or markdown links: "Onballa UK — [App Store](https://…) · [Google Play](https://…)"
 function parseLink(kind, rest) {
-  const parts = rest.split(/(https?:\/\/\S+)/).filter(t => t !== '')
-    .map(t => /^https?:\/\//.test(t) ? { url: t } : { text: t });
+  const parts = [];
+  const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/\S+)/g;
+  let last = 0, m;
+  while ((m = re.exec(rest))) {
+    if (m.index > last) parts.push({ text: rest.slice(last, m.index) });
+    parts.push(m[1] ? { url: m[2], label: m[1] } : { url: m[3], label: m[3] });
+    last = re.lastIndex;
+  }
+  if (last < rest.length) parts.push({ text: rest.slice(last) });
   return { kind, parts };
 }
 
 function linkHtml(l) {
-  return `${l.kind}: ` + l.parts.map(p => p.url ? `<a href="${p.url}">${p.url}</a>` : p.text).join('');
+  return `${l.kind}: ` + l.parts.map(p => p.url ? `<a href="${p.url}">${p.label}</a>` : p.text).join('');
+}
+
+// Optional header links shown on a second contact line (GitHub, Portfolio, Website)
+function extraLinks(header) {
+  return [['GitHub', header.github], ['Portfolio', header.portfolio], ['Website', header.website]]
+    .filter(([, url]) => url)
+    .map(([label, url]) => ({ label, url }));
 }
 
 function bullet(text) {
@@ -278,13 +293,13 @@ function buildHtml(cv) {
 <head>
 <meta charset="UTF-8">
 <style>
-  @page { margin: 18mm 16mm; }
+  @page { margin: 14mm 16mm; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Calibri, Arial, sans-serif; font-size: 10pt; color: #2C2C2C; }
   h1  { font-family: Cambria, Georgia, serif; color: #1E2761; font-size: 24pt; margin-bottom: 4px; }
   .role { color: #5A6585; font-size: 12pt; margin-bottom: 5px; }
   .contact { font-size: 9.5pt; margin-bottom: 10px; }
-  .contact .link { color: #3A86FF; }
+  .contact .link { color: #3A86FF; text-decoration: none; }
   .contact .sep  { color: #5A6585; margin: 0 5px; }
   .divider { border: none; border-top: 2px solid #1E2761; margin: 8px 0 14px; }
   h2 { font-family: Cambria, Georgia, serif; color: #1E2761; font-size: 12pt; font-weight: bold;
@@ -316,6 +331,9 @@ function buildHtml(cv) {
     <span class="sep">·</span>${cv.header.location || ''}
     <span class="sep">·</span><span class="link">${cv.header.linkedin || ''}</span>
   </div>
+  ${extraLinks(cv.header).length ? `<div class="contact">${extraLinks(cv.header)
+    .map(l => `${l.label}: <a class="link" href="${l.url}">${l.url.replace(/^https?:\/\//, '')}</a>`)
+    .join('<span class="sep">·</span>')}</div>` : ''}
   <hr class="divider">
 
   <h2>Professional Summary</h2>
@@ -415,6 +433,18 @@ async function build() {
       new TextRun({ text: cv.header.linkedin || '', size: 20, color: ACCENT, font: "Calibri" })
     ]
   }));
+  const extras = extraLinks(cv.header);
+  if (extras.length) {
+    const runs = [];
+    extras.forEach((l, i) => {
+      if (i) runs.push(new TextRun({ text: '   ·   ', size: 20, color: MUTED, font: "Calibri" }));
+      runs.push(new TextRun({ text: `${l.label}: `, size: 20, color: MUTED, font: "Calibri" }));
+      runs.push(new ExternalHyperlink({ link: l.url, children: [
+        new TextRun({ text: l.url.replace(/^https?:\/\//, ''), size: 20, color: ACCENT, font: "Calibri" })
+      ] }));
+    });
+    children.push(new Paragraph({ spacing: { before: 40, after: 0 }, children: runs }));
+  }
   children.push(new Paragraph({
     border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: NAVY, space: 1 } },
     spacing: { before: 120, after: 160 },
